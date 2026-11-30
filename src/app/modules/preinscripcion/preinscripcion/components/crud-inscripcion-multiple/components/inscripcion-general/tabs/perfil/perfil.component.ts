@@ -82,7 +82,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
   private sectionStatus: { [key: string]: string } = {};
   private sectionTimers: { [key: string]: any } = {};
   private expansionStarted: boolean = false;
-  private readonly sectionTimeoutMs: number = 20000;
+  private readonly sectionTimeoutMs: number = 60000;
   //reduceWhenloading: number = 0.9;
   data = {
     INSCRIPCION: {},
@@ -112,7 +112,9 @@ export class PerfilComponent implements OnInit, OnDestroy {
     private gestorDocumentalService: NewNuxeoService,
     private inscripcionService: InscripcionService
   ) {
-    this.translate.onLangChange.subscribe((event: LangChangeEvent) => {});
+    this.translate.onLangChange.subscribe({
+      next: (event: LangChangeEvent) => {},
+    });
   }
 
   useLanguage(language: string) {
@@ -201,15 +203,15 @@ export class PerfilComponent implements OnInit, OnDestroy {
   changeToInscritoAgain() {
     this.inscripcionService
       .get('inscripcion/' + this.info_inscripcion_id)
-      .subscribe(
-        (resG: any) => {
+      .subscribe({
+        next: (resG: any) => {
           resG.EstadoInscripcionId.Id = 5; // id inscrito.
           resG.TerceroId = this.info_persona_id;
           resG.ValidacionRequisitos = true;
           this.inscripcionMidService
             .post('inscripciones/actualizar-inscripcion', resG)
-            .subscribe(
-              (res: any) => {
+            .subscribe({
+              next: (res: any) => {
                 if (res !== null && res.Status != '400') {
                   sessionStorage.setItem('IdEstadoInscripcion', '');
                   this.editar('', 'salir_preinscripcion');
@@ -222,7 +224,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
                   );
                 }
               },
-              (err: any) => {
+              error: (err: any) => {
                 if (err?.Message?.includes('No se ha completado la validación de requisitos')) {
                   Swal.fire({
                     icon: 'warning',
@@ -235,14 +237,14 @@ export class PerfilComponent implements OnInit, OnDestroy {
                   );
                 }
               }
-            );
+            });
         },
-        (err) => {
+        error: (err) => {
           this.popUpManager.showErrorAlert(
             this.translate.instant('inscripcion.fallo_carga_mensaje')
           );
         }
-      );
+      });
   }
 
   abrirDocumento(documento: any) {
@@ -280,8 +282,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
     this.inscripcionMidService
       .post('recibos/comprobante-inscripcion', this.data)
-      .subscribe(
-        (response: any) => {
+      .subscribe({
+        next: (response: any) => {
           const dataComprobante = new Uint8Array(
             atob(response['Data'])
               .split('')
@@ -293,18 +295,23 @@ export class PerfilComponent implements OnInit, OnDestroy {
           let nombre: any = sessionStorage.getItem('nameFolder');
           this.guardar_archivo(comprobante_generado, nombre, '.pdf');
         },
-        (error) => {
+        error: (error) => {
           this.popUpManager.showErrorToast(
             this.translate.instant('inscripcion.fallo_carga_mensaje')
           );
         }
-      );
+      });
   }
 
   descargar_archivos() {
     if (!this.triggeredDownload) {
       this.triggeredDownload = true;
       const lista = this.zipManagerService.listarArchivos();
+      if (lista.length === 0) {
+        // No hay archivos para descargar: se habilita el documento final.
+        this.progressDownloadDocs = 100;
+        return;
+      }
       const limitQuery = lista.length;
       let idsForQuery = '';
       lista.forEach((f, i) => {
@@ -313,21 +320,28 @@ export class PerfilComponent implements OnInit, OnDestroy {
       });
       this.gestorDocumentalService
         .getManyFiles('?query=Id__in:' + idsForQuery + '&limit=' + limitQuery)
-        .subscribe(
-          (r) => {
-            if (r.downloadProgress) {
+        .subscribe({
+          next: (r) => {
+            if (
+              r &&
+              typeof r.downloadProgress === 'number' &&
+              !isNaN(r.downloadProgress)
+            ) {
               const progressBar = document.getElementById('progressbar');
               if (progressBar) {
                 progressBar.scrollIntoView({ behavior: 'smooth' });
               }
               this.progressDownloadDocs = r.downloadProgress;
+            } else {
+              // La respuesta final no trae downloadProgress: la descarga terminó.
+              this.progressDownloadDocs = 100;
             }
           },
-          (e) => {
+          error: (e) => {
             this.progressDownloadDocs = 0;
             this.triggeredDownload = false;
           }
-        );
+        });
     }
   }
 
