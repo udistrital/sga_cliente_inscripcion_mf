@@ -315,12 +315,19 @@ export class PerfilComponent implements OnInit, OnDestroy {
         .getManyFiles('?query=Id__in:' + idsForQuery + '&limit=' + limitQuery)
         .subscribe(
           (r) => {
-            if (r.downloadProgress) {
+            if (
+              r &&
+              typeof r.downloadProgress === 'number' &&
+              !isNaN(r.downloadProgress)
+            ) {
               const progressBar = document.getElementById('progressbar');
               if (progressBar) {
                 progressBar.scrollIntoView({ behavior: 'smooth' });
               }
               this.progressDownloadDocs = r.downloadProgress;
+            } else {
+              // La respuesta final no trae downloadProgress: la descarga terminó.
+              this.progressDownloadDocs = 100;
             }
           },
           (e) => {
