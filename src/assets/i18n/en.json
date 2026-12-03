@@ -483,6 +483,7 @@
         "error_practicas_academicas": "It was not possible to record the academic practice",
         "practicas_academicas": "Academic Practice",
         "no_vacio": "The field cannot be empty",
+        "nombres_caracteres_invalidos": "Names and surnames only allow letters, including Ñ, and spaces; numbers and symbols are not allowed.",
         "orientacion_sexual": "Sexual Orientation",
         "placeholder_orientacion_sexual": "E.g: Bisexual",
         "identidad_genero": "Gender identity",

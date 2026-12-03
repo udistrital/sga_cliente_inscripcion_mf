@@ -514,6 +514,7 @@
         "practicas_academicas": "Prácticas académicas",
         "enviar": "Enviar",
         "no_vacio": "El campo no puede estar vacío",
+        "nombres_caracteres_invalidos": "Los nombres y apellidos solo permiten letras, incluida la Ñ, y espacios; no se admiten números ni símbolos.",
         "orientacion_sexual": "Orientación sexual",
         "placeholder_orientacion_sexual": "Ej: Bisexual",
         "identidad_genero": "Identidad de género",

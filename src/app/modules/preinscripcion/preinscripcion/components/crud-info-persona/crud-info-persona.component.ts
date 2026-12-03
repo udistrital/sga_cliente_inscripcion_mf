@@ -20,6 +20,9 @@ import { TerceroMidService } from 'src/app/services/sga_tercero_mid.service';
 import { encrypt } from 'src/app/utils/util-encrypt';
 import { UserService } from 'src/app/services/users.service';
 import { ROLES } from 'src/app/models/diccionario/diccionario';
+// espacios internos y se rechazan números y símbolos.
+const CAMPOS_NOMBRE_PERSONA = ['PrimerNombre', 'SegundoNombre', 'PrimerApellido', 'SegundoApellido'];
+const EXPRESION_NOMBRE_PERSONA = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]*$/;
 
 @Component({
     selector: 'ngx-crud-info-persona',
@@ -408,8 +411,30 @@ export class CrudInfoPersonaComponent implements OnInit {
     );
   }
 
+  private prepararNombresPersona(infoPersona: any): boolean {
+    const valores: any = {};
+    for (const campo of CAMPOS_NOMBRE_PERSONA) {
+      valores[campo] = infoPersona[campo] === undefined || infoPersona[campo] === null
+        ? ''
+        : String(infoPersona[campo]).trim();
+      if (valores[campo] !== '' && !EXPRESION_NOMBRE_PERSONA.test(valores[campo])) {
+        return false;
+      }
+    }
+    for (const campo of CAMPOS_NOMBRE_PERSONA) {
+      if (valores[campo] !== '') {
+        infoPersona[campo] = valores[campo].toUpperCase();
+      }
+    }
+    return true;
+  }
+
   validarForm(event: any) {
     if (event.valid) {
+      if (!this.prepararNombresPersona(event.data.InfoPersona)) {
+        this.popUpManager.showErrorAlert(this.translate.instant('GLOBAL.nombres_caracteres_invalidos'));
+        return;
+      }
       if (this.info_inscripcion === undefined) {
         this.validarTerminos(event);
       } else {
