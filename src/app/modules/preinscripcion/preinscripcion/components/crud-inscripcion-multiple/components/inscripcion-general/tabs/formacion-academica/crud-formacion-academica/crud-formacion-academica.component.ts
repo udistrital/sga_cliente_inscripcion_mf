@@ -24,6 +24,7 @@ import { FORM_FORMACION_ACADEMICA, NUEVO_TERCERO } from './form-formacion_academ
 import { CalendarioMidService } from 'src/app/services/sga_calendario_mid.service';
 import { InscripcionMidService } from 'src/app/services/sga_inscripcion_mid.service';
 import { TerceroMidService } from 'src/app/services/sga_tercero_mid.service';
+import { claveMensajeNit } from 'src/app/utils/nit.util';
 
 @Component({
     selector: 'ngx-crud-formacion-academica',
@@ -380,6 +381,11 @@ export class CrudFormacionAcademicaComponent implements OnInit{
         const nit = typeof data === 'string' ? data : data.data.Nit;
         let IdUniversidad;
         if (regex.test(nit) === true) {
+          const claveNit = claveMensajeNit(nit);
+          if (claveNit) {
+            this.popUpManager.showErrorAlert(this.translate.instant('GLOBAL.' + claveNit));
+            return;
+          }
           this.searchNit(nit);
           
           this.info_formacion_academica = undefined;

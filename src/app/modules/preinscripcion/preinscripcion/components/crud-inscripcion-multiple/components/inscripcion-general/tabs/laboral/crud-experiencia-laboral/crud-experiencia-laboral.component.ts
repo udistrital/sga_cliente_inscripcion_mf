@@ -14,6 +14,7 @@ import Swal from 'sweetalert2/dist/sweetalert2';
 import { FORM_EXPERIENCIA_LABORAL } from './form-experiencia_laboral';
 import { Organizacion } from 'src/app/models/ente/organizacion';
 import { InscripcionMidService } from 'src/app/services/sga_inscripcion_mid.service';
+import { claveMensajeNit, pareceNit } from 'src/app/utils/nit.util';
 
 @Component({
     selector: 'ngx-crud-experiencia-laboral',
@@ -249,6 +250,13 @@ export class CrudExperienciaLaboralComponent implements OnInit {
   searchNit(event: any) {
     if (event.button == 'BusquedaBoton') {
       if (event != null) {
+        if (pareceNit(event.data.Nit)) {
+          const claveNit = claveMensajeNit(event.data.Nit);
+          if (claveNit) {
+            this.popUpManager.showErrorAlert(this.translate.instant('GLOBAL.' + claveNit));
+            return;
+          }
+        }
         this.searchOrganizacion(event.data.Nit)
       } else {
         FORM_EXPERIENCIA_LABORAL.campos.filter((campo: any) => {

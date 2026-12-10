@@ -8,6 +8,7 @@ import { IAppState } from 'src/app/utils/reducers/app.state';
 import Swal from 'sweetalert2/dist/sweetalert2';
 import { NUEVO_TERCERO } from './form_new_tercero';
 import { InscripcionMidService } from 'src/app/services/sga_inscripcion_mid.service';
+import { claveMensajeNit } from 'src/app/utils/nit.util';
 
 @Component({
     selector: 'ngx-new-tercero',
@@ -63,6 +64,9 @@ export class NewTerceroComponent implements OnInit {
       this.formInfoNuevoTercero.campos[i].placeholder = this.translate.instant('GLOBAL.placeholder_' +
         this.formInfoNuevoTercero.campos[i].label_i18n);
     }
+  
+    this.formInfoNuevoTercero.campos[this.getIndexFormNew('Nit')].placeholder =
+      this.translate.instant('GLOBAL.placeholder_nit_sin_verificacion');
   }
 
   useLanguage(language: string) {
@@ -132,8 +136,26 @@ export class NewTerceroComponent implements OnInit {
   validarFormNuevoTercero(event:any) {
     if (event.valid) {
       const formData = event.data.Tercero;
+      // se valida el NIT y se normaliza el nombre de
+      // la empresa antes de confirmar la creación.
+      const errorNit = this.errorNit(formData.Nit);
+      if (errorNit) {
+        Swal.fire({
+          icon: 'error',
+          title: this.translate.instant('GLOBAL.error'),
+          text: errorNit,
+          confirmButtonText: this.translate.instant('GLOBAL.aceptar'),
+        });
+        return;
+      }
+      formData.NombreCompleto = String(formData.NombreCompleto ?? '').trim().toUpperCase();
       this.createInfoTercero(formData)
     }
+  }
+
+  private errorNit(nit: any): string | null {
+    const clave = claveMensajeNit(nit);
+    return clave ? this.translate.instant('GLOBAL.' + clave) : null;
   }
 
   public loadLists() {
