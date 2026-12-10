@@ -152,9 +152,40 @@ export class CrudExperienciaLaboralComponent implements OnInit {
 
   NuevoTercero(event: any) {
     this.nuevoTercero = false;
-    const iNit = this.getIndexForm('Nit');
-    this.formInfoExperienciaLaboral.campos[iNit].valor = event['infoPost'].Nit;
-    this.searchOrganizacion(event['infoPost'].Nit);
+    // sga_documentacion#919: con la empresa inactiva la re-búsqueda por NIT no
+    // la encuentra; el formulario se llena desde la respuesta de la creación.
+    const infoReturn = event['infoReturn'];
+    const infoPost = event['infoPost'];
+    if (infoReturn && infoReturn.Data && infoReturn.Data.Id) {
+      const init = this.getIndexForm('Nit');
+      const inombre = this.getIndexForm('NombreEmpresa');
+      const itipo = this.getIndexForm('TipoOrganizacion');
+      const idir = this.getIndexForm('Direccion');
+      const itel = this.getIndexForm('Telefono');
+      const icorreo = this.getIndexForm('Correo');
+      const ipais = this.getIndexForm('Pais');
+      this.formInfoExperienciaLaboral.campos[init].valor = infoPost.Nit;
+      this.formInfoExperienciaLaboral.campos[inombre].valor = {
+        Id: infoReturn.Data.Id,
+        NombreCompleto: infoReturn.Data.NombreCompleto,
+      };
+      this.formInfoExperienciaLaboral.campos[idir].valor = infoPost.Direccion;
+      this.formInfoExperienciaLaboral.campos[itel].valor = infoPost.Telefono;
+      this.formInfoExperienciaLaboral.campos[icorreo].valor = infoPost.Correo;
+      this.formInfoExperienciaLaboral.campos[ipais].valor = infoPost.Pais;
+      this.formInfoExperienciaLaboral.campos[itipo].valor = infoPost.TipoTrecero;
+      [this.formInfoExperienciaLaboral.campos[init],
+      this.formInfoExperienciaLaboral.campos[inombre],
+      this.formInfoExperienciaLaboral.campos[idir],
+      this.formInfoExperienciaLaboral.campos[icorreo],
+      this.formInfoExperienciaLaboral.campos[ipais],
+      this.formInfoExperienciaLaboral.campos[itipo],
+      this.formInfoExperienciaLaboral.campos[itel]]
+        .forEach(element => {
+          element.deshabilitar = element.valor ? true : false
+        });
+      this.formInfoExperienciaLaboral.campos[init].deshabilitar = false;
+    }
   }
 
   getIndexForm(nombre: String): number {
