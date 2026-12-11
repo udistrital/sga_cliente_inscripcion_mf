@@ -871,6 +871,8 @@ export class CrudProduccionAcademicaComponent implements OnInit {
       Swal.fire(opt).then((willMake: any) => {
         if (willMake.value) {
           infoTercero.Activo = false;
+          // el nombre del autor, persona natural, se almacena en mayúsculas.
+          infoTercero.NombreCompleto = String(infoTercero.NombreCompleto ?? '').trim().toUpperCase();
 
           this.terceroMidService
             .post('personas/autores', infoTercero)

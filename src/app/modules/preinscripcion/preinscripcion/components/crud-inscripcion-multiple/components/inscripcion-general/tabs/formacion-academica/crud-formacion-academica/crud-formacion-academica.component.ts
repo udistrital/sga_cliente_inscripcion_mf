@@ -24,6 +24,7 @@ import { FORM_FORMACION_ACADEMICA, NUEVO_TERCERO } from './form-formacion_academ
 import { CalendarioMidService } from 'src/app/services/sga_calendario_mid.service';
 import { InscripcionMidService } from 'src/app/services/sga_inscripcion_mid.service';
 import { TerceroMidService } from 'src/app/services/sga_tercero_mid.service';
+import { claveMensajeNit } from 'src/app/utils/nit.util';
 
 @Component({
     selector: 'ngx-crud-formacion-academica',
@@ -335,9 +336,38 @@ export class CrudFormacionAcademicaComponent implements OnInit{
         
         NuevoTercero(event:any) {
           this.nuevoTercero = false;
-          const iNit = this.getIndexForm('Nit');
-          this.formInfoFormacionAcademica.campos[iNit].valor = event['infoPost'].Nit;
-          this.searchNit(event['infoPost'].Nit);
+          // sga_documentacion#919: con la empresa inactiva la re-búsqueda por
+          // NIT no la encuentra; el formulario se llena desde la respuesta de
+          // la creación y lo digitado por el usuario.
+          const infoReturn = event['infoReturn'];
+          const infoPost = event['infoPost'];
+          if (infoReturn && infoReturn.Data && infoReturn.Data.Id) {
+            const init = this.getIndexForm('Nit');
+            const inombre = this.getIndexForm('NombreUniversidad');
+            const idir = this.getIndexForm('Direccion');
+            const itel = this.getIndexForm('Telefono');
+            const icorreo = this.getIndexForm('Correo');
+            const iPais = this.getIndexForm('Pais');
+            this.formInfoFormacionAcademica.campos[init].valor = infoPost.Nit;
+            this.formInfoFormacionAcademica.campos[inombre].valor = {
+              Id: infoReturn.Data.Id,
+              NombreCompleto: infoReturn.Data.NombreCompleto,
+            };
+            this.formInfoFormacionAcademica.campos[idir].valor = infoPost.Direccion;
+            this.formInfoFormacionAcademica.campos[itel].valor = infoPost.Telefono;
+            this.formInfoFormacionAcademica.campos[icorreo].valor = infoPost.Correo;
+            this.formInfoFormacionAcademica.campos[iPais].valor = infoPost.Pais;
+            [this.formInfoFormacionAcademica.campos[init],
+            this.formInfoFormacionAcademica.campos[inombre],
+            this.formInfoFormacionAcademica.campos[idir],
+            this.formInfoFormacionAcademica.campos[icorreo],
+            this.formInfoFormacionAcademica.campos[iPais],
+            this.formInfoFormacionAcademica.campos[itel]]
+            .forEach(element => {
+              element.deshabilitar = element.valor ? true : false
+            });
+            this.formInfoFormacionAcademica.campos[init].deshabilitar = false;
+          }
         }
         
         onChangeDate (){
@@ -380,6 +410,11 @@ export class CrudFormacionAcademicaComponent implements OnInit{
         const nit = typeof data === 'string' ? data : data.data.Nit;
         let IdUniversidad;
         if (regex.test(nit) === true) {
+          const claveNit = claveMensajeNit(nit);
+          if (claveNit) {
+            this.popUpManager.showErrorAlert(this.translate.instant('GLOBAL.' + claveNit));
+            return;
+          }
           this.searchNit(nit);
           
           this.info_formacion_academica = undefined;
