@@ -148,23 +148,28 @@ export class ViewExamenEstadoComponent {
 
 
   consultarVigencia(){
-    
+
     this.evaluacionInscripcionService.get(
       "requisito_programa_academico?query=Activo:true,ProgramaAcademicoId:" +
       sessionStorage.getItem("ProgramaAcademicoId") +
       ",PeriodoId:" +
-      localStorage.getItem('IdPeriodo')
+      localStorage.getItem('IdPeriodo') +
+      "&limit=0"
     )
     .subscribe(response => {
-      if (response[0].Id !== undefined && response[0] !== "{}" && response.Type !== "error")  {
-
-        this.vigencia = JSON.parse(response[0].PorcentajeEspecifico).vigencia;
-  
-      }else {
-        console.log("error consultando vigencia")
-      
+      // El CRUD devuelve [{}] cuando no hay datos
+      const configuraciones: any[] = Array.isArray(response) ? response.filter((c: any) => c && c.Id !== undefined) : [];
+      // La vigencia es la del criterio marcado como examen de Estado, no la de la primera configuración
+      const configuracion = configuraciones.find((c: any) => c.RequisitoId && c.RequisitoId.ExamenEstado === true);
+      if (!configuracion) {
+        console.log("error consultando vigencia: no hay criterio de examen de Estado configurado");
+        return;
       }
-
+      try {
+        this.vigencia = JSON.parse(configuracion.PorcentajeEspecifico).vigencia;
+      } catch {
+        console.log("error consultando vigencia: porcentaje específico no válido");
+      }
     });
   }
 
