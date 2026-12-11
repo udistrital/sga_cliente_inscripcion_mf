@@ -524,20 +524,23 @@ export class ViewExamenEstadoComponent {
     }
   }
 
+  // Una vigencia en cero, ausente o no numérica significa sin límite
+  excedeVigencia(anoPresentacion: any): boolean {
+    const vigencia = Number(this.vigencia);
+    if (!anoPresentacion || !Number.isFinite(vigencia) || vigencia <= 0) {
+      return false;
+    }
+    return new Date().getFullYear() - anoPresentacion >= vigencia;
+  }
+
   async validarData(data: any) {
 
-    if(data[0].anoPresentacion){
-      const tiempoDesdePresentacion = new Date().getFullYear() -  data[0].anoPresentacion;
-     if(tiempoDesdePresentacion >= this.vigencia){
-        return false;
-     }
+    if (this.excedeVigencia(data[0].anoPresentacion)) {
+      return false;
     }
 
-    if(data[1].anoPresentacion){
-      const tiempoDesdePresentacion = new Date().getFullYear() -  data[1].anoPresentacion;
-     if(tiempoDesdePresentacion >= this.vigencia){
-        return false;
-     }
+    if (this.excedeVigencia(data[1].anoPresentacion)) {
+      return false;
     }
 
 
