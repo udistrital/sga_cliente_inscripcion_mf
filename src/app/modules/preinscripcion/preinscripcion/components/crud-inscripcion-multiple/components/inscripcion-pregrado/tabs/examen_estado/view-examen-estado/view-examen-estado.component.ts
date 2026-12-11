@@ -131,7 +131,6 @@ export class ViewExamenEstadoComponent {
     this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
       // this.construirForm();
     });
-    this.consultarVigencia();
   }
 
   async ngOnInit() {
@@ -139,6 +138,7 @@ export class ViewExamenEstadoComponent {
     this.periodo = parseInt(sessionStorage.getItem('IdPeriodo')!, 10) // this.userService.getPeriodo();
     this.tipoInscripcion = parseInt(sessionStorage.getItem('IdTipoInscripcion')!, 10);
     this.sin_docs = false;
+    this.consultarVigencia();
     this.detallesExamenEstado();
     this.tipos_icfes = await this.recuperarTiposIcfes();
     this.tipos_documentos = await this.recuperarTiposDocumentos();
@@ -151,9 +151,9 @@ export class ViewExamenEstadoComponent {
 
     this.evaluacionInscripcionService.get(
       "requisito_programa_academico?query=Activo:true,ProgramaAcademicoId:" +
-      sessionStorage.getItem("ProgramaAcademicoId") +
+      this.programa +
       ",PeriodoId:" +
-      localStorage.getItem('IdPeriodo') +
+      this.periodo +
       "&limit=0"
     )
     .subscribe(response => {
@@ -236,13 +236,15 @@ export class ViewExamenEstadoComponent {
   }
 
   detallesExamenEstado() {
-    this.evaluacionInscripcionService.get('detalle_evaluacion?limit=0&query=InscripcionId:574').subscribe(
+    if (!this.inscripcion) return;
+    this.evaluacionInscripcionService.get('detalle_evaluacion?limit=0&query=InscripcionId:' + this.inscripcion).subscribe(
       (response: any) => {
         if (response === undefined || response === null) {
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
         } else {
           response.forEach((element: any) => {
-            if (element.DetalleCalificacion.length > 0) {
+            // Sin evaluaciones el CRUD devuelve [{}]: el elemento no trae DetalleCalificacion
+            if (element.DetalleCalificacion && element.DetalleCalificacion.length > 0) {
               this.gridItems = JSON.parse(element.DetalleCalificacion);
             }
           });

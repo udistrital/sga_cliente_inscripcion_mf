@@ -256,8 +256,7 @@ export class InscripcionPregradoComponent implements OnInit, OnChanges{
     this.inscripcion = new Inscripcion();
     this.inscripcion.Id = parseInt(sessionStorage.getItem('IdInscripcion')!, 10);
     this.inscripcion.ProgramaAcademicoId = sessionStorage.getItem('ProgramaAcademico');
-    // this.IdPeriodo = parseInt(sessionStorage.getItem('IdPeriodo')!, 10);
-    this.IdPeriodo = 59;
+    this.IdPeriodo = parseInt(sessionStorage.getItem('IdPeriodo')!, 10);
     this.IdTipo = parseInt(sessionStorage.getItem('IdTipoInscripcion')!, 10)
     this.IdPrograma = parseInt(sessionStorage.getItem('ProgramaAcademicoId')!, 10)
     // Se carga el nombre del periodo al que se inscribió
@@ -351,8 +350,7 @@ export class InscripcionPregradoComponent implements OnInit, OnChanges{
   loadProject() {
     this.posgrados = new Array;
     const IdNivel = parseInt(sessionStorage.getItem('IdNivel')!, 10);
-    // let periodo = localStorage.getItem('IdPeriodo');
-    let periodo = 59
+    const periodo = parseInt(sessionStorage.getItem('IdPeriodo')!, 10);
     this.calendarioMidService.get('calendario-proyecto/calendario/proyecto?id-nivel=' + IdNivel + '&id-periodo=' + periodo).subscribe(
       response => {
         if (response?.Success && response?.Data?.length > 0) {
