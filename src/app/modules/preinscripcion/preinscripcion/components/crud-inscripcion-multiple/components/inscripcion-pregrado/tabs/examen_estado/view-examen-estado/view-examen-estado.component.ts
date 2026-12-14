@@ -131,7 +131,6 @@ export class ViewExamenEstadoComponent {
     this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
       // this.construirForm();
     });
-    this.consultarVigencia();
   }
 
   async ngOnInit() {
@@ -139,6 +138,7 @@ export class ViewExamenEstadoComponent {
     this.periodo = parseInt(sessionStorage.getItem('IdPeriodo')!, 10) // this.userService.getPeriodo();
     this.tipoInscripcion = parseInt(sessionStorage.getItem('IdTipoInscripcion')!, 10);
     this.sin_docs = false;
+    this.consultarVigencia();
     this.detallesExamenEstado();
     this.tipos_icfes = await this.recuperarTiposIcfes();
     this.tipos_documentos = await this.recuperarTiposDocumentos();
@@ -148,23 +148,28 @@ export class ViewExamenEstadoComponent {
 
 
   consultarVigencia(){
-    
+
     this.evaluacionInscripcionService.get(
       "requisito_programa_academico?query=Activo:true,ProgramaAcademicoId:" +
-      sessionStorage.getItem("ProgramaAcademicoId") +
+      this.programa +
       ",PeriodoId:" +
-      localStorage.getItem('IdPeriodo')
+      this.periodo +
+      "&limit=0"
     )
     .subscribe(response => {
-      if (response[0].Id !== undefined && response[0] !== "{}" && response.Type !== "error")  {
-
-        this.vigencia = JSON.parse(response[0].PorcentajeEspecifico).vigencia;
-  
-      }else {
-        console.log("error consultando vigencia")
-      
+      // El CRUD devuelve [{}] cuando no hay datos
+      const configuraciones: any[] = Array.isArray(response) ? response.filter((c: any) => c && c.Id !== undefined) : [];
+      // La vigencia es la del criterio marcado como examen de Estado, no la de la primera configuración
+      const configuracion = configuraciones.find((c: any) => c.RequisitoId && c.RequisitoId.ExamenEstado === true);
+      if (!configuracion) {
+        console.log("error consultando vigencia: no hay criterio de examen de Estado configurado");
+        return;
       }
-
+      try {
+        this.vigencia = JSON.parse(configuracion.PorcentajeEspecifico).vigencia;
+      } catch {
+        console.log("error consultando vigencia: porcentaje específico no válido");
+      }
     });
   }
 
@@ -231,13 +236,15 @@ export class ViewExamenEstadoComponent {
   }
 
   detallesExamenEstado() {
-    this.evaluacionInscripcionService.get('detalle_evaluacion?limit=0&query=InscripcionId:574').subscribe(
+    if (!this.inscripcion) return;
+    this.evaluacionInscripcionService.get('detalle_evaluacion?limit=0&query=InscripcionId:' + this.inscripcion).subscribe(
       (response: any) => {
         if (response === undefined || response === null) {
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
         } else {
           response.forEach((element: any) => {
-            if (element.DetalleCalificacion.length > 0) {
+            // Sin evaluaciones el CRUD devuelve [{}]: el elemento no trae DetalleCalificacion
+            if (element.DetalleCalificacion && element.DetalleCalificacion.length > 0) {
               this.gridItems = JSON.parse(element.DetalleCalificacion);
             }
           });
@@ -517,20 +524,23 @@ export class ViewExamenEstadoComponent {
     }
   }
 
+  // Una vigencia en cero, ausente o no numérica significa sin límite
+  excedeVigencia(anoPresentacion: any): boolean {
+    const vigencia = Number(this.vigencia);
+    if (!anoPresentacion || !Number.isFinite(vigencia) || vigencia <= 0) {
+      return false;
+    }
+    return new Date().getFullYear() - anoPresentacion >= vigencia;
+  }
+
   async validarData(data: any) {
 
-    if(data[0].anoPresentacion){
-      const tiempoDesdePresentacion = new Date().getFullYear() -  data[0].anoPresentacion;
-     if(tiempoDesdePresentacion >= this.vigencia){
-        return false;
-     }
+    if (this.excedeVigencia(data[0].anoPresentacion)) {
+      return false;
     }
 
-    if(data[1].anoPresentacion){
-      const tiempoDesdePresentacion = new Date().getFullYear() -  data[1].anoPresentacion;
-     if(tiempoDesdePresentacion >= this.vigencia){
-        return false;
-     }
+    if (this.excedeVigencia(data[1].anoPresentacion)) {
+      return false;
     }
 
 
