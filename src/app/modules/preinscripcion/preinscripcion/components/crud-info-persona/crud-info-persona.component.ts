@@ -111,6 +111,12 @@ export class CrudInfoPersonaComponent implements OnInit {
         );
       }
     }, 1000);
+    // fechas razonables: nacimiento entre 15 y 100 años; expedición no futura con un piso igual de razonable.
+    const hoy = momentTimezone.tz('America/Bogota');
+    this.formInfoPersona.campos[this.getIndexForm('FechaNacimiento')].minDate = hoy.clone().subtract(100, 'years').toDate();
+    this.formInfoPersona.campos[this.getIndexForm('FechaNacimiento')].maxDate = hoy.clone().subtract(15, 'years').toDate();
+    this.formInfoPersona.campos[this.getIndexForm('FechaExpedicion')].minDate = hoy.clone().subtract(100, 'years').toDate();
+    this.formInfoPersona.campos[this.getIndexForm('FechaExpedicion')].maxDate = hoy.toDate();
     this.formInfoPersona.btn = this.translate.instant('GLOBAL.guardar');
   }
 
@@ -429,10 +435,41 @@ export class CrudInfoPersonaComponent implements OnInit {
     return true;
   }
 
+  /**
+   * valida fechas razonables — nacimiento no futura y expedición no futura ni anterior al
+   * nacimiento. Retorna la clave i18n (en GLOBAL) del error o null.
+   */
+  private errorFechas(infoPersona: any): string | null {
+    const hoy = momentTimezone.tz('America/Bogota');
+    const nacimiento = momentTimezone.tz(infoPersona.FechaNacimiento, 'America/Bogota');
+    if (nacimiento.isAfter(hoy, 'day')) {
+      return 'fecha_nacimiento_futura';
+    }
+    if (nacimiento.isAfter(hoy.clone().subtract(15, 'years'), 'day')) {
+      return 'fecha_nacimiento_minima';
+    }
+    if (nacimiento.isBefore(hoy.clone().subtract(100, 'years'), 'day')) {
+      return 'fecha_nacimiento_antigua';
+    }
+    const expedicion = momentTimezone.tz(infoPersona.FechaExpedicion, 'America/Bogota');
+    if (expedicion.isAfter(hoy, 'day')) {
+      return 'fecha_expedicion_futura';
+    }
+    if (expedicion.isBefore(nacimiento, 'day')) {
+      return 'fecha_expedicion_anterior';
+    }
+    return null;
+  }
+
   validarForm(event: any) {
     if (event.valid) {
       if (!this.prepararNombresPersona(event.data.InfoPersona)) {
         this.popUpManager.showErrorAlert(this.translate.instant('GLOBAL.nombres_caracteres_invalidos'));
+        return;
+      }
+      const errorFechas = this.errorFechas(event.data.InfoPersona);
+      if (errorFechas) {
+        this.popUpManager.showErrorAlert(this.translate.instant('GLOBAL.' + errorFechas));
         return;
       }
       if (this.info_inscripcion === undefined) {

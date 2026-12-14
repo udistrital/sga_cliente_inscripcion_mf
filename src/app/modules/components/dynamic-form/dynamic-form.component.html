@@ -105,6 +105,8 @@
                 matInput
                 [(ngModel)]="c.valor"
                 [matDatepicker]="picker"
+                [min]="c.minDate"
+                [max]="c.maxDate"
                 (dateChange)="onChangeDate($event, c)"
                 [ngModelOptions]="{ standalone: true }"
               />
@@ -288,6 +290,8 @@
             <input
               matInput
               [matDatepicker]="picker"
+              [min]="c.minDate"
+              [max]="c.maxDate"
               (dateChange)="onChangeDate($event, c)"
             />
             <mat-datepicker-toggle
@@ -457,6 +461,8 @@
             <input
               matInput
               [matDatepicker]="picker"
+              [min]="c.minDate"
+              [max]="c.maxDate"
               (dateChange)="onChangeDate($event, c)"
             />
             <mat-datepicker-toggle
@@ -725,6 +731,8 @@
                 matInput
                 [(ngModel)]="c.valor"
                 [matDatepicker]="picker"
+                [min]="c.minDate"
+                [max]="c.maxDate"
                 (dateChange)="onChangeDate($event, c); validCampo(c)"
                 [ngModelOptions]="{ standalone: true }"
                 [placeholder]="c.placeholder"
@@ -1274,11 +1282,12 @@
                     matInput
                     [(ngModel)]="c.valor"
                     [matDatepicker]="picker"
+                    [min]="c.minDate"
+                    [max]="c.maxDate"
                     (dateChange)="onChangeDate($event, c); validCampo(c)"
                     [ngModelOptions]="{ standalone: true }"
                     [placeholder]="c.placeholder"
                     [disabled]="c.deshabilitar"
-                    [max]="c.maxDate"
                   />
                   <mat-datepicker-toggle
                     matSuffix
