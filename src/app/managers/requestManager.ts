@@ -39,6 +39,13 @@ export class RequestManager {
      */
     public setPath(service: string) {
         this.path = (environment as any)[service];
+        if (!this.path) {
+            // Sin esta clave la URL se arma como "undefined<endpoint>" y la petición cae en el servidor del propio MF
+            console.error(
+                `[RequestManager] La clave '${service}' no está definida en el environment activo ` +
+                `(src/environments/environment*.ts). Las peticiones a este servicio saldrán a "undefined<endpoint>" y fallarán.`
+            );
+        }
       }
 
     /**
