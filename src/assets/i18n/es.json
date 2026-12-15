@@ -774,6 +774,7 @@
         "alerta_examen_estado": "El saber T y T (Ecaes) es opcional",
         "ac_examen_estado": "AC = Bachillerato normal",
         "vg_examen_estado": "VG = Validación de bachillerato",
+        "alerta_documentos_icfes": "Debe adjuntar el soporte del examen de Estado (ICFES) para que su inscripción sea validada.",
         "no_proyectos_disponibles": "Actualmente no se encontraron proyectos curriculares disponibles para matricularse. Por favor, contacta con la administración o intenta más tarde.",
         "error_idioma_existente": "El idioma ya existe en el registro.",
         "idioma_cambio_examen": "Para cambiar el idioma del examen, primero quite la selección del idioma actual desmarcando la opción '¿Desea usar este idioma para su examen?'. Luego, edite o registre el nuevo idioma que desea utilizar. También puede eliminar el idioma para quitar el idioma definido para el examen.",
