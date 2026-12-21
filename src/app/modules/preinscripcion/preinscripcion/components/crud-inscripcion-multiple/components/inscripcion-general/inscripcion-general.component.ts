@@ -1,3 +1,4 @@
+import { InformacionComplementariaService } from 'src/app/services/informacion-complementaria.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -199,6 +200,7 @@ export class InscripcionGeneralComponent implements OnInit, OnChanges {
     private userService: UserService,
     private parametrosService: ParametrosService,
     private programaService: ProyectoAcademicoService,
+    private complementariaService: InformacionComplementariaService,
     private terceroMidService: TerceroMidService,
     private inscripcionMidService: InscripcionMidService,
     private calendarioMidService: CalendarioMidService,
@@ -654,23 +656,16 @@ export class InscripcionGeneralComponent implements OnInit, OnChanges {
   }
 
   async loadPercentageInfoCaracteristica(factor: number): Promise<void> {
-    const res: any = await firstValueFrom(
-      this.terceroMidService.get(
-        'personas/' + this.info_persona_id + '/complementarios'
-      )
-    );
-
-    if (
-      res !== null &&
-      JSON.stringify(res[0]) !== '{}' &&
-      res.Status != '404'
-    ) {
-      this.percentage_info =
-        this.percentage_info + Number((100 / factor).toFixed(2));
-      this.percentage_tab_info[1] = Number(100 / factor);
-    } else {
-      this.percentage_info = this.percentage_info + 0;
-      this.percentage_tab_info[1] = 0;
+    this.percentage_tab_info[1] = 0;
+    try {
+      const consulta = await this.complementariaService.consultar(this.info_persona_id);
+      if (consulta.estado === 'existente') {
+        this.percentage_tab_info[1] = 100 / factor;
+        this.percentage_info += Number((100 / factor).toFixed(2));
+      }
+    } catch {
+      // El formulario permite reintentar sin interrumpir el cálculo de las otras secciones.
+      console.warn('No se pudo verificar el avance de información complementaria');
     }
   }
 
@@ -916,7 +911,7 @@ export class InscripcionGeneralComponent implements OnInit, OnChanges {
     try {
       this.info_persona_id = await this.userService.getPersonaId();
     } catch (error) {
-      this.info_persona_id = 1; // Valor por defecto en caso de error
+      this.info_persona_id = null;
       console.error('Error al obtener persona_id:', error);
     }
   }
