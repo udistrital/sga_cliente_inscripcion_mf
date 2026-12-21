@@ -1,5 +1,9 @@
 {
     "GLOBAL": {
+        "reintentar": "Reintentar",
+        "error_consulta_complementaria": "No se pudo consultar la información complementaria.",
+        "error_guardar_complementaria": "No se pudo guardar la información complementaria. Verifica los datos e intenta de nuevo.",
+        "rh_incompleto": "Ya existe un grupo sanguíneo sin factor RH. Solicita a soporte que complete el registro.",
         "rol": "Rol",
         "click_aqui": "Clic aquí",
         "cargar": "Cargar",

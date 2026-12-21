@@ -1,3 +1,4 @@
+import { InformacionComplementariaService } from 'src/app/services/informacion-complementaria.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
@@ -211,6 +212,7 @@ export class InscripcionPregradoComponent implements OnInit, OnChanges{
     private userService: UserService,
     private parametrosService: ParametrosService,
     private programaService: ProyectoAcademicoService,
+    private complementariaService: InformacionComplementariaService,
     private terceroMidService: TerceroMidService,
     private tercerosMid: TercerosMidService,
     private inscripcionMidService: InscripcionMidService,
@@ -618,55 +620,19 @@ export class InscripcionPregradoComponent implements OnInit, OnChanges{
     }
   }
 
-  // loadPercentageInfoCaracteristica(factor: number) {
-  //     this.terceroMidService.get('personas/' + this.info_persona_id + '/complementarios')
-  //       .subscribe(res => {
-  //         if (res !== null && JSON.stringify(res[0]) !== '{}' && res.Status != '404') {
-  //           this.percentage_info = this.percentage_info + Number((100 / factor).toFixed(2));
-  //           this.percentage_tab_info[1] = Number((100 / factor));
-  //           console.log("11111111111", this.percentage_tab_info[1])
-  //         } else {
-  //           this.percentage_info = this.percentage_info + 0;
-  //           this.percentage_tab_info[1] = 0;
-  //         }
-  //       });
-  // }
-
   async loadPercentageInfoCaracteristica(factor: number): Promise<void> {
-    return new Promise((resolve) => {
-      this.terceroMidService.get('personas/' + this.info_persona_id + '/complementarios')
-        .toPromise()
-        .then(res => {
-          if (res !== null && JSON.stringify(res[0]) !== '{}' && res.Status != '404') {
-            this.percentage_info = this.percentage_info + Number((100 / factor).toFixed(2));
-            this.percentage_tab_info[1] = Number((100 / factor));
-            console.log("11111111111", this.percentage_tab_info[1]);
-          } else {
-            this.percentage_info = this.percentage_info + 0;
-            this.percentage_tab_info[1] = 0;
-          }
-          resolve();
-        })
-        .catch(err => {
-          console.error('Error en loadPercentageInfoCaracteristica:', err);
-          resolve();
-        });
-    });
+    this.percentage_tab_info[1] = 0;
+    try {
+      const consulta = await this.complementariaService.consultar(this.info_persona_id);
+      if (consulta.estado === 'existente') {
+        this.percentage_tab_info[1] = 100 / factor;
+        this.percentage_info += Number((100 / factor).toFixed(2));
+      }
+    } catch {
+      // El formulario permite reintentar sin interrumpir el cálculo de las otras secciones.
+      console.warn('No se pudo verificar el avance de información complementaria');
+    }
   }
-
-  // loadPercentageInfoContacto(factor: number) {
-  //     this.inscripcionMidService.get('inscripciones/informacion-complementaria/tercero/' + this.info_persona_id)
-  //       .subscribe(res => {
-  //         if (res !== null && JSON.stringify(res[0]) !== '{}' && res.Status != '404') {
-  //           this.percentage_info = this.percentage_info + Number((100 / factor).toFixed(2));
-  //           this.percentage_tab_info[2] = Number((100 / factor));
-  //           console.log("22222222222222222", this.percentage_tab_info[2])
-  //         } else {
-  //           this.percentage_info = this.percentage_info + 0;
-  //           this.percentage_tab_info[2] = 0;
-  //         }
-  //       });
-  // }
 
   async loadPercentageInfoContacto(factor: number): Promise<void> {
     return new Promise((resolve) => {
