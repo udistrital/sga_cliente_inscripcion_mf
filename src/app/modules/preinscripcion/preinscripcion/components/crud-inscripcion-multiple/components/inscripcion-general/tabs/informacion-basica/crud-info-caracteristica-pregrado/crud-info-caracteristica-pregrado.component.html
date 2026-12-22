@@ -1,8 +1,15 @@
 <div class="margin-y">
-  @if (!denied_acces) {
+  @if (cargando) {
+    <p role="status">{{ 'GLOBAL.cargando' | translate }}</p>
+  } @else if (errorCarga) {
+    <p role="alert">{{ errorCarga | translate }}</p>
+    <button type="button" mat-stroked-button (click)="loadInfoCaracteristica()">
+      {{ 'GLOBAL.reintentar' | translate }}
+    </button>
+  } @else {
     <div>
-      <ngx-dinamicform [normalform]="formInfoCaracteristica" [modeloData]="info_info_caracteristica"
-        (result)="validarForm($event)" [clean]="clean" (interlaced)="getSeleccion($event)"
+      <ngx-dinamicform [normalform]="formInfoCaracteristica" [modeloData]="info_caracteristica"
+        (result)="validarForm($event)" (interlaced)="getSeleccion($event)"
         (percentage)="setPercentage($event)">
       </ngx-dinamicform>
       @if (mensaje_discapcidades && !mensaje_poblacion_discapcidades) {

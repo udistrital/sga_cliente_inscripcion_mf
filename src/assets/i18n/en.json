@@ -1,5 +1,9 @@
 {
     "GLOBAL": {
+        "reintentar": "Retry",
+        "error_consulta_complementaria": "Unable to retrieve additional information.",
+        "error_guardar_complementaria": "Unable to save additional information. Check your details and try again.",
+        "rh_incompleto": "Your blood type is missing the Rh factor. Contact support to complete the record.",
         "admitir": "Admit",
         "aspirantes_inscritos": "Enrolled Applicants",
         "click_aqui": "Click here",
