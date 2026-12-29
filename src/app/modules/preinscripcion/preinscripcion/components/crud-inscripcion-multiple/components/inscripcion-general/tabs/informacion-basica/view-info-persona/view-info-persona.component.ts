@@ -1,10 +1,10 @@
+import { InformacionComplementariaService } from 'src/app/services/informacion-complementaria.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TranslateService, LangChangeEvent } from '@ngx-translate/core';
 import { PopUpManager } from 'src/app/managers/popUpManager';
-import { InfoCaracteristica } from 'src/app/models/informacion/info_caracteristica';
 import { InfoPersona } from 'src/app/models/informacion/info_persona';
 import { DocumentoService } from 'src/app/services/documento.service';
 import { NewNuxeoService } from 'src/app/services/new_nuxeo.service';
@@ -82,6 +82,7 @@ export class ViewInfoPersonaComponent implements OnInit {
     private sanitization: DomSanitizer,
     private translate: TranslateService,
     private userService: UserService,
+    private complementariaService: InformacionComplementariaService,
     private terceroMidService: TerceroMidService,
     private inscripcionMidService: InscripcionMidService,
     private newNuxeoService: NewNuxeoService,
@@ -164,8 +165,13 @@ export class ViewInfoPersonaComponent implements OnInit {
         console.log(this.dataSourceContacto)
       }
 
-      const complementaria: any = await this.recuperarComplemantariaPersona(this.info_persona_id);
-      this.info_info_caracteristica = <InfoCaracteristica>complementaria.Data;
+      try {
+        const consulta = await this.complementariaService.consultar(id);
+        this.info_info_caracteristica = consulta.datos;
+      } catch {
+        this.infoFalla();
+        return;
+      }
 
       if(this.info_info_caracteristica.hasOwnProperty('IdDocumentoDiscapacidad')) {
         this.idSoporteDiscapacidad = <number>this.info_info_caracteristica["IdDocumentoDiscapacidad"];
@@ -267,25 +273,6 @@ export class ViewInfoPersonaComponent implements OnInit {
           } else {
             this.info_info_persona = undefined;
             this.dataSourceBasica = new MatTableDataSource();
-            this.infoFalla();
-            reject(false);
-          }
-        },
-          (error: any) => {
-            this.infoFalla();
-            reject(false);
-          });
-    });
-  }
-
-  recuperarComplemantariaPersona(id: any) {
-    return new Promise((resolve, reject) => {
-      this.terceroMidService.get('personas/'+ id +'/complementarios')
-        .subscribe((res: any) => {
-          if (res !== null && res.Status != '404') {
-            resolve(res);
-          } else {
-            this.info_info_caracteristica = undefined;
             this.infoFalla();
             reject(false);
           }
