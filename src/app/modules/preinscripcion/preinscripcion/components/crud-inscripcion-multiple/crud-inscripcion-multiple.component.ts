@@ -551,6 +551,7 @@ export class CrudInscripcionMultipleComponent implements OnInit {
       tipoInscripcion: '',
     });
     this.showNivel = false;
+    this.showProyectoCurricular = false;
     this.showTipoInscripcion = false;
     this.showInfo = false;
 
@@ -578,6 +579,7 @@ export class CrudInscripcionMultipleComponent implements OnInit {
       proyecto: '',
       tipoInscripcion: '',
     });
+    this.showProyectoCurricular = false;
     this.showTipoInscripcion = false;
     this.showInfo = false;
 
@@ -621,8 +623,10 @@ export class CrudInscripcionMultipleComponent implements OnInit {
         (nivel) => nivel.IdNivelPadre === selectedLevel
       );
 
-      await this.validateProject();
-      this.showProyectoCurricular = true;
+      const calendarioDisponible = await this.validateProject();
+      if (calendarioDisponible) {
+        await this.loadTipoInscripcion();
+      }
     }
   }
 
@@ -659,10 +663,6 @@ export class CrudInscripcionMultipleComponent implements OnInit {
   }
 
   async onSelectProyecto() {
-    this.preinscripcionForm.patchValue({
-      tipoInscripcion: '',
-    });
-
     // validar fecha limite para generar inscripcion
     const tiempoActual = await firstValueFrom(
       this.inscripcionMidService.get('time_bog')
@@ -693,18 +693,32 @@ export class CrudInscripcionMultipleComponent implements OnInit {
         this.translate.instant('GLOBAL.info'),
         this.translate.instant('inscripcion.no_fechas_inscripcion')
       );
-      this.showTipoInscripcion = false;
-      return
+      this.preinscripcionForm.patchValue({ proyecto: '' });
+      this.showInfo = false;
+      return;
     }
   }
 
   onSelectTipoInscripcion(tipo: any) {
+    this.preinscripcionForm.patchValue({ proyecto: '' });
+    if (
+      tipo?.value === undefined ||
+      tipo?.value === null ||
+      tipo?.value === ''
+    ) {
+      this.showProyectoCurricular = false;
+      this.showInfo = false;
+      return;
+    }
+    this.showProyectoCurricular = true;
     this.showInfo = true;
   }
 
-  async validateProject() {
+  async validateProject(): Promise<boolean> {
+    this.showProyectoCurricular = false;
     this.showTipoInscripcion = false;
     this.showInfo = false;
+    this.inscripcionProjects = [];
 
     const selectedNivel = this.preinscripcionForm.get('nivel')?.value;
     const selectedPeriodo = this.preinscripcionForm.get('periodo')?.value;
@@ -714,17 +728,11 @@ export class CrudInscripcionMultipleComponent implements OnInit {
       selectedPeriodo
     );
 
-    if (
-      resCalendario === null ||
-      resCalendario.length === 0 ||
-      resCalendario === undefined
-    ) {
-      this.popUpManager.showAlert(
-        this.translate.instant('GLOBAL.info'),
-        this.translate.instant('inscripcion.no_proyectos_disponibles')
-      );
+    if (!Array.isArray(resCalendario) || resCalendario.length === 0) {
+      return false;
     }
     this.inscripcionProjects = resCalendario;
+    return true;
   }
 
   recuperarCalendarioProyecto(idNivel: number, idPeriodo: number) {
@@ -749,6 +757,7 @@ export class CrudInscripcionMultipleComponent implements OnInit {
               this.showPeriodo = false;
               this.showTipoInscripcion = false;
               this.showInfo = false;
+              resolve([]);
             }
           },
           error: (error: any) => {

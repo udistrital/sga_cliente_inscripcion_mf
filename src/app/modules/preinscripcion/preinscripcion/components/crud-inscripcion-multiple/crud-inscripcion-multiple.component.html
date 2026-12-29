@@ -134,20 +134,6 @@
                   }
                 </mat-form-field>
               }
-              <!-- select Proyecto Académico -->
-              @if (showProyectoCurricular) {
-                <mat-form-field>
-                  <mat-select formControlName="proyecto" placeholder="{{ 'oferta.proyecto' | translate }}" (selectionChange)="onSelectProyecto()">
-                    <mat-option>--{{ "GLOBAL.seleccionar" | translate }}--</mat-option>
-                    @for (project of inscripcionProjects; track project) {
-                      <mat-option [value]="project.ProyectoId">{{ project.NombreProyecto }}</mat-option>
-                    }
-                  </mat-select>
-                  @if (preinscripcionForm.get('proyecto')?.hasError('required')) {
-                    <mat-error>{{ "inscripcion.erro_selec" | translate }}</mat-error>
-                  }
-                </mat-form-field>
-              }
               <!-- select Tipo de Inscripción -->
               @if (showTipoInscripcion) {
                 <mat-form-field>
@@ -159,6 +145,20 @@
                   </mat-select>
                   @if (preinscripcionForm.get('tipoInscripcion')?.hasError('required')) {
                     <mat-error>{{ "inscripcion.aviso_tipo" | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              }
+              <!-- select Proyecto Académico -->
+              @if (showProyectoCurricular) {
+                <mat-form-field>
+                  <mat-select formControlName="proyecto" placeholder="{{ 'oferta.proyecto' | translate }}" (selectionChange)="onSelectProyecto()">
+                    <mat-option>--{{ "GLOBAL.seleccionar" | translate }}--</mat-option>
+                    @for (project of inscripcionProjects; track project) {
+                      <mat-option [value]="project.ProyectoId">{{ project.NombreProyecto }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (preinscripcionForm.get('proyecto')?.hasError('required')) {
+                    <mat-error>{{ "inscripcion.erro_selec" | translate }}</mat-error>
                   }
                 </mat-form-field>
               }
