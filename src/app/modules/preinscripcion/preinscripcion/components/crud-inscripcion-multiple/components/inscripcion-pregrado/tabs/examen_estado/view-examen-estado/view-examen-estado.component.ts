@@ -237,7 +237,9 @@ export class ViewExamenEstadoComponent {
 
   detallesExamenEstado() {
     if (!this.inscripcion) return;
-    this.evaluacionInscripcionService.get('detalle_evaluacion?limit=0&query=InscripcionId:' + this.inscripcion).subscribe(
+    // Solo el detalle vigente del ICFES: el activo de Id mayor (puede haber varios, y de otros requisitos).
+    this.evaluacionInscripcionService.get('detalle_evaluacion?limit=1&sortby=Id&order=desc&query=Activo:true,InscripcionId:' + this.inscripcion
+      + ',RequisitoProgramaAcademicoId.RequisitoId.CodigoAbreviacion:ICFES').subscribe(
       (response: any) => {
         if (response === undefined || response === null) {
           this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
